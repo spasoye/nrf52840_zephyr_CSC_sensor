@@ -1,0 +1,18 @@
+{
+    "folders": [
+        {
+            "name": "zephyr_ws",
+            "path": ".."
+        },
+        {
+            "name": "nrf52840_zephyr_CSC",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "nrf-connect.applications": [
+            "/home/ivan/projects/zephyr_nrf_workspace/applications",
+            "${workspaceFolder:nrf52840_zephyr_CSC}"
+        ]
+    }
+}
