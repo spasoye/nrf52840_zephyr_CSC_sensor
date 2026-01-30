@@ -5,6 +5,10 @@
  */
 
 / {
+	aliases {
+		reed-switch = &reed_switch;
+	};
+
 	chosen {
 		zephyr,console = &cdc_acm_uart0;
 		nordic,nus-uart = &cdc_acm_uart0;
@@ -21,6 +25,12 @@
 		button1: button_1 {
 			gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
 			label = "Push button switch 1";
+		};
+
+		reed_switch: reed_switch {
+			gpios = <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Magnetic switch";
+			status = "okay";
 		};
 	};
 
