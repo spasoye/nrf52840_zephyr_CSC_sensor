@@ -23,10 +23,15 @@ static struct gpio_callback reed_switch_cb;
 static atomic_t reed_switch_event_count = ATOMIC_INIT(0);
 
 /*
- * Debounce timestamp - stores last valid event time
+ * Debounce timestamp - stores last valid event time in milliseconds
  * Using volatile ensures visibility across sleep/wake cycles
  */
 static volatile int64_t last_event_time_ms;
+
+/*
+ * Track last count returned to detect new events
+ */
+static uint32_t last_reported_count;
 
 /**
  * GPIO interrupt callback - runs in ISR context
@@ -115,4 +120,29 @@ void reed_switch_get_event_count(int32_t *count)
 void reed_switch_reset_event_count(void)
 {
     atomic_set(&reed_switch_event_count, 0);
+    last_reported_count = 0;
+}
+
+void reed_switch_get_csc_data(struct reed_switch_event_data *data)
+{
+    uint32_t current_count = atomic_get(&reed_switch_event_count);
+    int64_t event_time_ms = last_event_time_ms;
+
+    data->count = current_count;
+
+    /*
+     * Convert milliseconds to CSC time format (1/1024 second units).
+     * CSC spec: time = milliseconds * 1024 / 1000 = milliseconds * 1.024
+     *
+     * Using integer math: (ms * 1024) / 1000
+     * This gives ~0.977ms resolution, matching CSC spec requirement.
+     *
+     * The 16-bit value rolls over every 64 seconds (65536 / 1024 = 64),
+     * which is expected by the CSC protocol.
+     */
+    data->last_event_time = (uint16_t)((event_time_ms * 1024) / 1000);
+
+    /* Check if there's a new event since last read */
+    data->has_new_event = (current_count != last_reported_count);
+    last_reported_count = current_count;
 }
