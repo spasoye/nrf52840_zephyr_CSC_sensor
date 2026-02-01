@@ -29,7 +29,7 @@ static void bas_notify(void)
 int main(void)
 {
 	int err;
-	uint32_t reed_count = 0;
+	struct reed_switch_event_data wheel_data;
 
 	printk("Starting Cycling Speed and Cadence application\n");
 
@@ -46,21 +46,30 @@ int main(void)
 		printk("Failed to initialize reed switch (err %d)\n", err);
 		return 0;
 	}
-	
+
+	printk("CSC sensor ready - reed switch events will be sent as wheel revolutions\n");
+
 	/* Main loop */
 	while (1) {
+		k_sleep(K_SECONDS(1));
 
-		k_sleep(K_SECONDS(2));
+		/* Get real wheel revolution data from reed switch */
+		reed_switch_get_csc_data(&wheel_data);
 
-		/* CSC simulation */
-		if (ble_csc_is_simulation_enabled()) {
-			ble_csc_simulate();
+		/* Send CSC measurement if BLE client is connected and subscribed */
+		if (ble_csc_is_notify_enabled()) {
+			ble_csc_update_wheel(wheel_data.count,
+					     wheel_data.last_event_time,
+					     wheel_data.has_new_event);
+
+			if (wheel_data.has_new_event) {
+				printk("CSC notify: wheel_revs=%u, event_time=%u\n",
+				       wheel_data.count, wheel_data.last_event_time);
+			}
 		}
 
 		/* Battery level simulation */
 		bas_notify();
-		reed_switch_get_event_count((int32_t *)&reed_count);
-		printk("Reed switch event count: %d\n", reed_count);
 	}
 
 	return 0;
