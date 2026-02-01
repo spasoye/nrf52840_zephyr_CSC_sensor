@@ -8,6 +8,7 @@
 #include "ble_csc.h"
 
 #include <zephyr/types.h>
+#include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
 #include <zephyr/bluetooth/bluetooth.h>
@@ -15,6 +16,9 @@
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/services/bas.h>
+
+/* Work item for deferred advertising restart */
+static struct k_work adv_work;
 
 /* Advertising data */
 static const struct bt_data ad[] = {
@@ -29,6 +33,21 @@ static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME,
 		sizeof(CONFIG_BT_DEVICE_NAME) - 1),
 };
+
+/* Work handler for deferred advertising restart */
+static void adv_work_handler(struct k_work *work)
+{
+	int err;
+
+	err = bt_le_adv_start(BT_LE_ADV_CONN_FAST_1, ad, ARRAY_SIZE(ad),
+			      sd, ARRAY_SIZE(sd));
+	if (err) {
+		printk("Advertising failed to restart (err %d)\n", err);
+		return;
+	}
+
+	printk("Advertising restarted\n");
+}
 
 /* Connection callbacks */
 static void connected(struct bt_conn *conn, uint8_t err)
@@ -45,6 +64,9 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
 	printk("Disconnected, reason 0x%02x %s\n", reason,
 	       bt_hci_err_to_str(reason));
+
+	/* Defer advertising restart to allow BLE stack to release resources */
+	k_work_submit(&adv_work);
 }
 
 BT_CONN_CB_DEFINE(conn_callbacks) = {
@@ -74,6 +96,9 @@ static void bt_ready(void)
 int ble_conn_init(void)
 {
 	int err;
+
+	/* Initialize work item for advertising restart */
+	k_work_init(&adv_work, adv_work_handler);
 
 	/* Enable Bluetooth */
 	err = bt_enable(NULL);
