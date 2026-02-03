@@ -13,6 +13,8 @@
 
 #include "reed_switch/reed_switch.h"
 
+#include "battery/battery.h"
+
 static void bas_notify(void)
 {
 	uint8_t battery_level = bt_bas_get_battery_level();
@@ -30,6 +32,15 @@ int main(void)
 {
 	int err;
 	struct reed_switch_event_data wheel_data;
+	int32_t voltage_mv;
+
+	err = battery_init();
+	if (err) {
+		printk("Battery init failed (err %d)\n", err);
+	}
+    else {
+        printk("Battery module initialized\n");
+    }
 
 	printk("Starting Cycling Speed and Cadence application\n");
 
@@ -69,7 +80,8 @@ int main(void)
 		}
 
 		/* Battery level simulation */
-		bas_notify();
+		battery_get_voltage_mv(&voltage_mv);
+		printk("Battery voltage: %d mV\n", voltage_mv);
 	}
 
 	return 0;
