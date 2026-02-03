@@ -17,13 +17,11 @@
 
 static void bas_notify(void)
 {
-	uint8_t battery_level = bt_bas_get_battery_level();
+	uint8_t battery_level = battery_get_level_percent();
 
-	battery_level--;
+	printk("Battery level: %u%%\n", battery_level);
 
-	if (!battery_level) {
-		battery_level = 100U;
-	}
+
 
 	bt_bas_set_battery_level(battery_level);
 }
@@ -79,9 +77,7 @@ int main(void)
 			}
 		}
 
-		/* Battery level simulation */
-		battery_get_voltage_mv(&voltage_mv);
-		printk("Battery voltage: %d mV\n", voltage_mv);
+		bas_notify();
 	}
 
 	return 0;
