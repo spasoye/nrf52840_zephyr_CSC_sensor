@@ -11,8 +11,8 @@ static const struct adc_dt_spec adc_channel = ADC_DT_SPEC_GET(DT_PATH(zephyr_use
 /* ADC sequence configuration */
 static int16_t adc_buffer;
 static struct adc_sequence sequence = {
-	.buffer = &adc_buffer,
-	.buffer_size = sizeof(adc_buffer),
+    .buffer = &adc_buffer,
+    .buffer_size = sizeof(adc_buffer),
 };
 
 /* LiPo battery voltage thresholds in mV */
@@ -24,77 +24,80 @@ static struct adc_sequence sequence = {
 
 int battery_init(void)
 {
-	int ret;
+    int ret = -ENOENT;
 
-	if (!adc_is_ready_dt(&adc_channel)) {
-		printk("Error: ADC device not ready\n");
-		return -ENODEV;
-	}
+    /* Check if ADC device is ready */
+    if (!adc_is_ready_dt(&adc_channel)) {
+        printk("Error: ADC device not ready\n");
+        return -ENODEV;
+    }
 
-	ret = adc_channel_setup_dt(&adc_channel);
-	if (ret < 0) {
-		printk("Error: ADC channel setup failed (err %d)\n", ret);
-		return ret;
-	}
+    /* Setup ADC channel */
+    ret = adc_channel_setup_dt(&adc_channel);
+    if (ret < 0) {
+        printk("Error: ADC channel setup failed (err %d)\n", ret);
+        return ret;
+    }
 
-	ret = adc_sequence_init_dt(&adc_channel, &sequence);
-	if (ret < 0) {
-		printk("Error: ADC sequence init failed (err %d)\n", ret);
-		return ret;
-	}
+    /* Initialize ADC sequence */
+    ret = adc_sequence_init_dt(&adc_channel, &sequence);
+    if (ret < 0) {
+        printk("Error: ADC sequence init failed (err %d)\n", ret);
+        return ret;
+    }
 
-	printk("Battery ADC initialized successfully\n");
-	return 0;
+    printk("Battery ADC initialized successfully\n");
+    return 0;
 }
 
 int battery_get_voltage_mv(int32_t *voltage_mv)
 {
-	int ret;
-	int32_t val_mv;
+    int ret;
+    int32_t val_mv;
 
-	ret = adc_read_dt(&adc_channel, &sequence);
-	if (ret < 0) {
-		printk("Error: ADC read failed (err %d)\n", ret);
-		return ret;
-	}
+    ret = adc_read_dt(&adc_channel, &sequence);
+    if (ret < 0) {
+        printk("Error: ADC read failed (err %d)\n", ret);
+        return ret;
+    }
 
-	val_mv = adc_buffer;
-	ret = adc_raw_to_millivolts_dt(&adc_channel, &val_mv);
-	if (ret < 0) {
-		printk("Error: ADC conversion failed (err %d)\n", ret);
-		return ret;
-	}
+    val_mv = adc_buffer;
+    ret = adc_raw_to_millivolts_dt(&adc_channel, &val_mv);
+    if (ret < 0) {
+        printk("Error: ADC conversion failed (err %d)\n", ret);
+        return ret;
+    }
 
-	/* Multiply by divider since we're measuring VDDH/5 */
-	*voltage_mv = val_mv * VDDH_DIVIDER;
-	return 0;
+    /* Multiply by divider since we're measuring VDDH/5 */
+    *voltage_mv = val_mv * VDDH_DIVIDER;
+    return 0;
 }
 
 uint8_t battery_get_level_percent(void)
 {
-	int32_t voltage_mv;
-	int ret;
-	uint8_t level;
+    int32_t voltage_mv;
+    int ret;
+    uint8_t level;
 
-	ret = battery_get_voltage_mv(&voltage_mv);
-	if (ret < 0) {
-		printk("Battery read failed, returning 0%%\n");
-		return 0;
-	}
+    ret = battery_get_voltage_mv(&voltage_mv);
+    if (ret < 0) {
+        printk("Battery read failed, returning 0%%\n");
+        return 0;
+    }
 
-	printk("Battery voltage: %d mV\n", voltage_mv);
+    printk("Battery voltage: %d mV\n", voltage_mv);
 
-	/* Clamp voltage to valid range */
-	if (voltage_mv <= BATTERY_MIN_MV) {
-		return 0;
-	}
-	if (voltage_mv >= BATTERY_MAX_MV) {
-		return 100;
-	}
+    /* Clamp voltage to valid range */
+    if (voltage_mv <= BATTERY_MIN_MV) {
+        return 0;
+    }
+    if (voltage_mv >= BATTERY_MAX_MV) {
+        return 100;
+    }
 
-	/* Linear interpolation between min and max */
-	level = (uint8_t)(((voltage_mv - BATTERY_MIN_MV) * 100) /
-			  (BATTERY_MAX_MV - BATTERY_MIN_MV));
+    /* Linear interpolation between min and max */
+    level = (uint8_t)(((voltage_mv - BATTERY_MIN_MV) * 100) /
+              (BATTERY_MAX_MV - BATTERY_MIN_MV));
 
-	return level;
+    return level;
 }
