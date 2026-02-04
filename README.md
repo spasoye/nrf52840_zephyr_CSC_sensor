@@ -184,7 +184,7 @@ Battery level: 95%
 
 ## License
 
-MIT License - See [LICENSE](LICENSE)
+MIT License - See LICENSE file for details.
 
 ## Author
 
