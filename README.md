@@ -25,7 +25,7 @@ The receiving device (phone/bike computer) calculates speed by comparing consecu
 Speed = (wheel_circumference × Δrevolutions) / Δtime
 ```
 
-### Sensor Implementation
+### Software Flow
 
 ```
 ┌─────────────┐    magnetic     ┌──────────────┐
@@ -100,7 +100,7 @@ Battery (LiPo)
 - West build tool
 - nRF Command Line Tools (for flashing)
 
-I developed this project using the [Ac6 Zephyr Workbench](https://marketplace.visualstudio.com/items?itemName=AdrienClapworker.zephyr-workbench) VSCode extension.
+I developed this project using the [Ac6 Zephyr Workbench](https://z-workbench.com/) VSCode extension.
 
 ## Pin Configuration
 
