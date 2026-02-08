@@ -23,7 +23,7 @@ static void bas_notify(void)
 	printk("Internal Battery level: %u%%\n", battery_level);
 	printk("External Battery level: %u%%\n", extr_battery_level);
 	printk("-------------------------\n");
-	bt_bas_set_battery_level(battery_level);
+	bt_bas_set_battery_level(extr_battery_level);
 }
 
 int main(void)

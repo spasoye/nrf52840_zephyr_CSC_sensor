@@ -49,6 +49,32 @@
 		};
 	};
 
+
+		vbatt: vbatt {
+			compatible = "voltage-divider";
+			io-channels = <&adc 1>;        /* Your external AIN7 channel */
+			output-ohms = <100000>;         /* R2 = 100kΩ (bottom) */
+			full-ohms = <(100000 + 100000)>;/* R1 + R2 = 200kΩ */
+		};
+
+		fuel_gauge: fuel_gauge {
+			compatible = "zephyr,fuel-gauge-composite";
+			status = "okay";
+			source-primary = <&vbatt>;
+			device-chemistry = "lithium-ion-polymer";
+			charge-full-design-microamp-hours = <190000>;  /* Your 18650 capacity */
+			ocv-capacity-table-0 = <3000000   /*   0% */
+									3300000   /*  10% */
+									3500000   /*  20% */
+									3600000   /*  30% */
+									3680000   /*  40% */
+									3730000   /*  50% */
+									3800000   /*  60% */
+									3880000   /*  70% */
+									3980000   /*  80% */
+									4060000   /*  90% */
+									4200000>; /* 100% */
+		};
 };
 
 &zephyr_udc0 {
