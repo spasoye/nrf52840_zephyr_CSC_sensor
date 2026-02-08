@@ -18,11 +18,11 @@
 static void bas_notify(void)
 {
 	uint8_t battery_level = battery_get_level_percent();
+	uint8_t extr_battery_level = battery_get_extr_level_percent();
 
-	printk("Battery level: %u%%\n", battery_level);
-
-
-
+	printk("Internal Battery level: %u%%\n", battery_level);
+	printk("External Battery level: %u%%\n", extr_battery_level);
+	printk("-------------------------\n");
 	bt_bas_set_battery_level(battery_level);
 }
 
@@ -30,7 +30,6 @@ int main(void)
 {
 	int err;
 	struct reed_switch_event_data wheel_data;
-	int32_t voltage_mv;
 
 	err = battery_init();
 	if (err) {

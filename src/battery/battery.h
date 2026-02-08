@@ -16,6 +16,7 @@ int battery_init(void);
  */
 int battery_get_voltage_mv(int32_t *voltage_mv);
 
+int battery_get_extr_voltage_mv(int32_t *voltage_mv);
 /**
  * @brief Get battery level as percentage (0-100)
  *
@@ -25,5 +26,7 @@ int battery_get_voltage_mv(int32_t *voltage_mv);
  * @return Battery level percentage (0-100)
  */
 uint8_t battery_get_level_percent(void);
+
+uint8_t battery_get_extr_level_percent(void);
 
 #endif /* BATTERY_H_ */
