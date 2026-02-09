@@ -1,4 +1,5 @@
 #include "power_ctrl.h"
+#include "power_led.h"
 #include <zephyr/input/input.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
@@ -43,7 +44,9 @@ static void power_event_cb(struct input_event *evt, void *user_data)
         printk("PIN_CNF[8] = 0x%08x, SENSE field = %d (expect 3)\n",
                cnf, (cnf >> 16) & 3);
 
+        power_led_kill();
         printk("Entering System OFF...\n");
+
         sys_poweroff();
     }
 }

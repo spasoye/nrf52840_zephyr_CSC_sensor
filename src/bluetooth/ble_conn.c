@@ -19,6 +19,7 @@
 
 /* Work item for deferred advertising restart */
 static struct k_work adv_work;
+static bool conn_flag = false;
 
 /* Advertising data */
 static const struct bt_data ad[] = {
@@ -57,6 +58,7 @@ static void connected(struct bt_conn *conn, uint8_t err)
                bt_hci_err_to_str(err));
     } else {
         printk("Connected\n");
+        conn_flag = true;
     }
 }
 
@@ -64,6 +66,8 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
     printk("Disconnected, reason 0x%02x %s\n", reason,
            bt_hci_err_to_str(reason));
+    
+    conn_flag = false;
 
     /* Defer advertising restart to allow BLE stack to release resources */
     k_work_submit(&adv_work);
@@ -115,4 +119,9 @@ int ble_conn_init(void)
     bt_ready();
 
     return 0;
+}
+
+bool ble_conn_is_connected(void)
+{
+    return conn_flag;
 }

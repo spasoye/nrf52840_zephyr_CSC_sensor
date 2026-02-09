@@ -15,4 +15,5 @@ target_sources(app PRIVATE
 	src/reed_switch/reed_switch.c
 	src/battery/battery.c
 	src/power/power_ctrl.c
+	src/power/power_led.c
 )

@@ -42,46 +42,42 @@
 			gpios = <&gpio0 24 GPIO_ACTIVE_HIGH>;
 			label = "Green LED 1";
 		};
-		led2: led_2 {
-			gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
-			label = "Blue LED 2";
-		};
 	};
 
 
-		vbatt: vbatt {
-			compatible = "voltage-divider";
-			io-channels = <&adc 1>;        /* Your external AIN7 channel */
-			output-ohms = <100000>;         /* R2 = 100kΩ (bottom) */
-			full-ohms = <(100000 + 100000)>;/* R1 + R2 = 200kΩ */
-		};
+	vbatt: vbatt {
+		compatible = "voltage-divider";
+		io-channels = <&adc 1>;        /* Your external AIN7 channel */
+		output-ohms = <100000>;         /* R2 = 100kΩ (bottom) */
+		full-ohms = <(100000 + 100000)>;/* R1 + R2 = 200kΩ */
+	};
 
-		fuel_gauge: fuel_gauge {
-			compatible = "zephyr,fuel-gauge-composite";
-			status = "okay";
-			source-primary = <&vbatt>;
-			device-chemistry = "lithium-ion-polymer";
-			charge-full-design-microamp-hours = <190000>;  /* Your 18650 capacity */
-			ocv-capacity-table-0 = <3000000   /*   0% */
-									3300000   /*  10% */
-									3500000   /*  20% */
-									3600000   /*  30% */
-									3680000   /*  40% */
-									3730000   /*  50% */
-									3800000   /*  60% */
-									3880000   /*  70% */
-									3980000   /*  80% */
-									4060000   /*  90% */
-									4200000>; /* 100% */
-		};
+	fuel_gauge: fuel_gauge {
+		compatible = "zephyr,fuel-gauge-composite";
+		status = "okay";
+		source-primary = <&vbatt>;
+		device-chemistry = "lithium-ion-polymer";
+		charge-full-design-microamp-hours = <190000>;  /* Your 18650 capacity */
+		ocv-capacity-table-0 = <3000000   /*   0% */
+								3300000   /*  10% */
+								3500000   /*  20% */
+								3600000   /*  30% */
+								3680000   /*  40% */
+								3730000   /*  50% */
+								3800000   /*  60% */
+								3880000   /*  70% */
+								3980000   /*  80% */
+								4060000   /*  90% */
+								4200000>; /* 100% */
+	};
 
-		power_longpress: power_longpress {
-			compatible = "zephyr,input-longpress";
-			input = <&buttons>;
-			input-codes = <INPUT_KEY_POWER>;
-			long-codes = <INPUT_KEY_POWER>;
-			long-delay-ms = <2000>;
-		};
+	power_longpress: power_longpress {
+		compatible = "zephyr,input-longpress";
+		input = <&buttons>;
+		input-codes = <INPUT_KEY_POWER>;
+		long-codes = <INPUT_KEY_POWER>;
+		long-delay-ms = <2000>;
+	};
 };
 
 &zephyr_udc0 {
