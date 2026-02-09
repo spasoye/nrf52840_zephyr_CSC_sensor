@@ -146,3 +146,8 @@ void reed_switch_get_csc_data(struct reed_switch_event_data *data)
     data->has_new_event = (current_count != last_reported_count);
     last_reported_count = current_count;
 }
+
+void reed_switch_disable_interrupt(void)
+{
+    gpio_pin_interrupt_configure_dt(&reed_switch_gpio, GPIO_INT_DISABLE);
+}

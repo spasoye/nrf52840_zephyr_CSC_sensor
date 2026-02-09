@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
 / {
 	aliases {
 		reed-switch = &reed_switch;
+		power-button = &power_button;
 	};
 
 	chosen {
@@ -15,26 +18,22 @@
 	};
 
 	zephyr,user {
-		io-channels = <&adc 0>, <&adc 1>;
+		io-channels = <&adc 0>;
 	};
 
-	buttons {
+	buttons: buttons {
 		compatible = "gpio-keys";
-
-		button0: button_0 {
-			gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Push button switch 0";
-		};
-
-		button1: button_1 {
-			gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Push button switch 1";
-		};
 
 		reed_switch: reed_switch {
 			gpios = <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
 			label = "Magnetic switch";
-			status = "okay";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+
+		power_button: power_button {
+			gpios = <&gpio0 8 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Power button";
+			zephyr,code = <INPUT_KEY_POWER>;
 		};
 	};
 
@@ -74,6 +73,14 @@
 									3980000   /*  80% */
 									4060000   /*  90% */
 									4200000>; /* 100% */
+		};
+
+		power_longpress: power_longpress {
+			compatible = "zephyr,input-longpress";
+			input = <&buttons>;
+			input-codes = <INPUT_KEY_POWER>;
+			long-codes = <INPUT_KEY_POWER>;
+			long-delay-ms = <2000>;
 		};
 };
 

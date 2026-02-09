@@ -45,4 +45,6 @@ void reed_switch_reset_event_count(void);
  */
 void reed_switch_get_csc_data(struct reed_switch_event_data *data);
 
+void reed_switch_disable_interrupt(void);
+
 #endif /* REED_SWITCH_H_ */

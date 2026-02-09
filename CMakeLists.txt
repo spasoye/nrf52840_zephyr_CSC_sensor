@@ -14,4 +14,5 @@ target_sources(app PRIVATE
 	src/bluetooth/ble_csc.c
 	src/reed_switch/reed_switch.c
 	src/battery/battery.c
+	src/power/power_ctrl.c
 )
