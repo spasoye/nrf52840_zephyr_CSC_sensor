@@ -1,0 +1,9 @@
+mainmenu "Cycling Speed and Cadence"
+
+config NO_CONN_SLEEP_TIMEOUT_SEC
+    int "Sleep timeout when no BLE connection (seconds)"
+    default 120
+    help
+      Device will power off after this many seconds with no BLE connection.
+
+source "Kconfig.zephyr"

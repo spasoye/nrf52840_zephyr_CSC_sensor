@@ -12,9 +12,6 @@
 
 #include <zephyr/bluetooth/bluetooth.h>
 
-// TODO: these values should be configurable via Kconfig
-#define NO_CONN_TIMEOUT_MS (2 * 60 * 1000)
-
 static struct k_work_delayable sleep_timer_work;
 
 static const struct gpio_dt_spec pwr_btn =
@@ -73,7 +70,7 @@ static void sleep_timer_handler(struct k_work *work)
 
 void power_sleep_timer_start(void)
 {
-    k_work_reschedule(&sleep_timer_work, K_MSEC(NO_CONN_TIMEOUT_MS));
+    k_work_reschedule(&sleep_timer_work, K_MSEC(CONFIG_NO_CONN_SLEEP_TIMEOUT_SEC * 1000));
     printk("Sleep timer started\n");
 }
 
