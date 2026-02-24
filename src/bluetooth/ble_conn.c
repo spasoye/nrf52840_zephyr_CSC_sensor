@@ -6,6 +6,7 @@
 
 #include "ble_conn.h"
 #include "ble_csc.h"
+#include "../power/power_ctrl.h"
 
 #include <zephyr/types.h>
 #include <zephyr/kernel.h>
@@ -59,6 +60,7 @@ static void connected(struct bt_conn *conn, uint8_t err)
     } else {
         printk("Connected\n");
         conn_flag = true;
+        power_sleep_timer_cancel();
     }
 }
 
@@ -71,6 +73,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 
     /* Defer advertising restart to allow BLE stack to release resources */
     k_work_submit(&adv_work);
+    power_sleep_timer_start();
 }
 
 BT_CONN_CB_DEFINE(conn_callbacks) = {
@@ -117,6 +120,9 @@ int ble_conn_init(void)
 
     /* Start advertising */
     bt_ready();
+
+    /* Start sleep timer in case we never connect */
+    power_sleep_timer_start();
 
     return 0;
 }

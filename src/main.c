@@ -15,6 +15,8 @@
 
 #include "battery/battery.h"
 
+#include "power/power_ctrl.h"
+
 static void bas_notify(void)
 {
 	uint8_t battery_level = battery_get_level_percent();
@@ -31,6 +33,8 @@ int main(void)
 	int err;
 	struct reed_switch_event_data wheel_data;
 
+	power_init();
+	
 	err = battery_init();
 	if (err) {
 		printk("Battery init failed (err %d)\n", err);
